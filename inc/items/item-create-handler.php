@@ -32,10 +32,12 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 			);
 		}
 
-		$item_title           = sanitize_text_field( wp_unslash( (string) ( $_POST['item_title'] ?? '' ) ) );
-		$stock_total          = isset( $_POST['stock_total'] ) ? (int) $_POST['stock_total'] : 0;
-		$condition_id         = isset( $_POST['condition'] ) ? (int) $_POST['condition'] : 0;
-		$storage_location_id  = isset( $_POST['storage_location'] ) ? (int) $_POST['storage_location'] : 0;
+		$item_title          = sanitize_text_field( wp_unslash( (string) ( $_POST['item_title'] ?? '' ) ) );
+		$stock_total_raw     = isset( $_POST['stock_total'] ) ? trim( (string) wp_unslash( $_POST['stock_total'] ) ) : '';
+		$has_stock_total     = $stock_total_raw !== '';
+		$stock_total         = $has_stock_total ? (int) $stock_total_raw : 0;
+		$condition_id        = isset( $_POST['condition'] ) ? (int) $_POST['condition'] : 0;
+		$storage_location_id = isset( $_POST['storage_location'] ) ? (int) $_POST['storage_location'] : 0;
 
 		$tag_ids     = array();
 		$raw_tag_ids = filter_input( INPUT_POST, 'tags', FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY );
@@ -43,14 +45,24 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 			$tag_ids = array_values( array_filter( array_map( 'intval', $raw_tag_ids ) ) );
 		}
 
-		if ( $item_title === '' ) {
+		$has_images = false;
+		if ( ! empty( $_FILES['images'] ) && is_array( $_FILES['images']['name'] ?? null ) ) {
+			foreach ( $_FILES['images']['name'] as $uploaded_name ) {
+				if ( ! empty( $uploaded_name ) ) {
+					$has_images = true;
+					break;
+				}
+			}
+		}
+
+		if ( $item_title === '' && ! $has_stock_total && ! $has_images ) {
 			return array(
 				'success' => false,
-				'message' => 'Item name is required.',
+				'message' => 'Please provide at least a name, stock total, or image.',
 			);
 		}
 
-		if ( $stock_total < 0 ) {
+		if ( $has_stock_total && $stock_total < 0 ) {
 			return array(
 				'success' => false,
 				'message' => 'Stock total cannot be negative.',
@@ -69,7 +81,7 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 			array(
 				'post_type'   => 'item',
 				'post_status' => 'publish',
-				'post_title'  => $item_title,
+				'post_title'  => ( $item_title !== '' ) ? $item_title : '#' . substr( bin2hex( random_bytes( 3 ) ), 0, 5 ),
 				'post_author' => get_current_user_id(),
 			)
 		);
@@ -86,40 +98,8 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		update_field( 'storage_location', $storage_location_id, $item_id );
 		update_field( 'condition', $condition_id, $item_id );
 
-		if ( ! empty( $_FILES['images'] ) && is_array( $_FILES['images']['name'] ?? null ) ) {
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			require_once ABSPATH . 'wp-admin/includes/media.php';
-
-			$uploaded_image_ids = array();
-			$file_count         = count( $_FILES['images']['name'] );
-
-			for ( $file_index = 0; $file_index < $file_count; $file_index++ ) {
-				if ( empty( $_FILES['images']['name'][ $file_index ] ) ) {
-					continue;
-				}
-
-				$_FILES['gs_single_item_image'] = array(
-					'name'     => $_FILES['images']['name'][ $file_index ],
-					'type'     => $_FILES['images']['type'][ $file_index ],
-					'tmp_name' => $_FILES['images']['tmp_name'][ $file_index ],
-					'error'    => $_FILES['images']['error'][ $file_index ],
-					'size'     => $_FILES['images']['size'][ $file_index ],
-				);
-
-				$attachment_id = media_handle_upload( 'gs_single_item_image', $item_id );
-
-				if ( ! is_wp_error( $attachment_id ) ) {
-					$uploaded_image_ids[] = $attachment_id;
-				}
-			}
-
-			unset( $_FILES['gs_single_item_image'] );
-
-			if ( ! empty( $uploaded_image_ids ) ) {
-				update_field( 'images', $uploaded_image_ids, $item_id );
-			}
-		}
+		gs_upload_item_image_gallery_field( 'images', $item_id );
+		gs_upload_item_image_gallery_field( 'receipts', $item_id );
 
 		return array(
 			'success' => true,
@@ -127,3 +107,45 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		);
 	}
 }
+
+if ( ! function_exists( 'gs_upload_item_image_gallery_field' ) ) {
+	function gs_upload_item_image_gallery_field( string $field_name, int $item_id ): void {
+		if ( empty( $_FILES[ $field_name ] ) || ! is_array( $_FILES[ $field_name ]['name'] ?? null ) ) {
+			return;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+
+		$uploaded_image_ids = array();
+		$file_count         = count( $_FILES[ $field_name ]['name'] );
+
+		for ( $file_index = 0; $file_index < $file_count; $file_index++ ) {
+			if ( empty( $_FILES[ $field_name ]['name'][ $file_index ] ) ) {
+				continue;
+			}
+
+			$_FILES['gs_single_item_image'] = array(
+				'name'     => $_FILES[ $field_name ]['name'][ $file_index ],
+				'type'     => $_FILES[ $field_name ]['type'][ $file_index ],
+				'tmp_name' => $_FILES[ $field_name ]['tmp_name'][ $file_index ],
+				'error'    => $_FILES[ $field_name ]['error'][ $file_index ],
+				'size'     => $_FILES[ $field_name ]['size'][ $file_index ],
+			);
+
+			$attachment_id = media_handle_upload( 'gs_single_item_image', $item_id );
+
+			if ( ! is_wp_error( $attachment_id ) ) {
+				$uploaded_image_ids[] = $attachment_id;
+			}
+		}
+
+		unset( $_FILES['gs_single_item_image'] );
+
+		if ( ! empty( $uploaded_image_ids ) ) {
+			update_field( $field_name, $uploaded_image_ids, $item_id );
+		}
+	}
+}
+

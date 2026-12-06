@@ -10,7 +10,7 @@
         </button>
 
         <div class="loan-form-requirements" aria-live="polite">
-            <p class="loan-form-requirements-title">Checklist:</p>
+            <p class="loan-form-requirements-title"><b>Checklist:</b></p>
             <ul class="loan-form-missing-list"></ul>
         </div>
     </div>

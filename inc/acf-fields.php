@@ -150,6 +150,24 @@ function gs_register_acf_field_groups() {
 					'multiple'         => 0,
 					'bidirectional_target' => array(),
 				),
+				array(
+					'key'              => 'field_69f0a1b2c9002',
+					'label'            => 'receipts',
+					'name'             => 'receipts',
+					'aria-label'       => '',
+					'type'             => 'gs_image_gallery',
+					'menu_order'       => 5,
+					'instructions'     => 'Purchase receipts or invoices for this item.',
+					'required'         => 0,
+					'id'               => '',
+					'class'            => '',
+					'conditional_logic' => 0,
+					'wrapper'          => array(
+						'width' => '',
+						'class' => '',
+						'id'    => '',
+					),
+				),
 			),
 			'location'              => array(
 				array(

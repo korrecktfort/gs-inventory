@@ -1379,6 +1379,103 @@ input.ui-input[required]:valid,
     gap: 0.5rem 1rem;
 }
 
+.item-image-upload {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.item-image-upload-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item-image-upload-preview-item {
+    position: relative;
+    width: 4.5rem;
+    height: 4.5rem;
+}
+
+.item-image-upload-preview-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid var(--color-border-50);
+    border-radius: 4px;
+}
+
+.item-image-upload-remove {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.4rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    padding: 0;
+    line-height: 1;
+    border: 1px solid var(--color-border-50);
+    border-radius: 50%;
+    background: var(--color-surface);
+    cursor: pointer;
+}
+
+.item-image-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.item-image-upload-hint {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+
+.item-image-upload-hint li + li {
+    margin-top: 0.15rem;
+}
+
+.item-form-section {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.item-form-section-title {
+    margin: 0 0 0.15rem;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--color-border-50);
+    padding-bottom: 0.35rem;
+}
+
+.item-form-success {
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    background: color-mix(in srgb, #e8f5eb 60%, var(--color-surface) 40%);
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.item-form-success-message {
+    margin: 0 0 0.2rem;
+    font-weight: 600;
+}
+
+.item-form-success-countdown {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
 .item-form-tag-option {
     display: inline-flex;
     align-items: center;

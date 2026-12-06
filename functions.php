@@ -91,16 +91,19 @@ function enqueue_style() {
 	);
 
 	$scripts = array(
-		'gs-nav'              => 'assets/js/nav.js',
-		'gs-filter-input'     => 'assets/js/filter-input.js',
-		'gs-filter-tags'      => 'assets/js/filter-tags.js',
-		'gs-item-modal'       => 'assets/js/item-modal.js',
-		'gs-item-list'        => 'assets/js/item-list.js',
-		'gs-item-gallery'     => 'assets/js/item-gallery.js',
-		'gs-loan-item-list'   => 'assets/js/loan-item-list.js',
-		'gs-loaner-picker'    => 'assets/js/loaner-picker.js',
-		'gs-loan-form'        => 'assets/js/loan-form.js',
-		'gs-loan-single-card' => 'assets/js/loan-single-card.js',
+		'gs-nav'                => 'assets/js/nav.js',
+		'gs-filter-input'       => 'assets/js/filter-input.js',
+		'gs-filter-tags'        => 'assets/js/filter-tags.js',
+		'gs-item-modal'         => 'assets/js/item-modal.js',
+		'gs-item-list'          => 'assets/js/item-list.js',
+		'gs-item-gallery'       => 'assets/js/item-gallery.js',
+		'gs-item-image-upload'  => 'assets/js/item-image-upload.js',
+		'gs-item-form'          => 'assets/js/item-form.js',
+		'gs-item-created'       => 'assets/js/item-created-countdown.js',
+		'gs-loan-item-list'     => 'assets/js/loan-item-list.js',
+		'gs-loaner-picker'      => 'assets/js/loaner-picker.js',
+		'gs-loan-form'          => 'assets/js/loan-form.js',
+		'gs-loan-single-card'   => 'assets/js/loan-single-card.js',
 	);
 
 	foreach ( $scripts as $handle => $path ) {
