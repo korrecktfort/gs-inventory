@@ -135,6 +135,9 @@
         document.querySelectorAll('[data-item-image-upload]').forEach(initImageUpload);
     }
 
+    // Exposed so dynamically injected widgets (e.g. the item modal's edit mode) can be wired up on demand.
+    window.gsInitImageUploadWidget = initImageUpload;
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initAll);
     } else {

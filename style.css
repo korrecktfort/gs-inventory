@@ -160,6 +160,16 @@ h3 {
     white-space: nowrap;
 }
 
+.item-availability-value[hidden],
+.item-preview-stock-value[hidden],
+.item-preview-tag[hidden],
+.item-preview-condition-pill[hidden],
+.loan-summary-quantity[hidden],
+.loan-status-pill[hidden],
+.loan-single-return-guard-code[hidden] {
+    display: none;
+}
+
 .item-availability {
     flex: 0 0 auto;
 }
@@ -396,21 +406,63 @@ h3 {
 
 .item-preview-data-row {
     display: grid;
-    grid-template-columns: 5rem 1fr;
+    grid-template-columns: 20ch 1fr;
     align-items: baseline;
     gap: 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border-50) 30%, transparent);
+}
+
+.item-preview-data-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
 .item-preview-data-key {
     color: var(--color-muted);
     font-size: 0.9rem;
     line-height: 1;
+    white-space: nowrap;
+}
+
+.item-preview-data-value {
+    font-size: var(--pill-font-size);
+    line-height: 1.3;
+}
+
+.item-preview-value-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.item-preview-value-wrap .item-preview-edit-field {
+    width: 100%;
+}
+
+.item-preview-stock-warning {
+    display: block;
+    color: #c0392b;
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+.item-preview-stock-warning[hidden] {
+    display: none;
 }
 
 .item-preview-tag-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
+}
+
+.item-preview-tag-list[hidden] {
+    display: none;
 }
 
 .item-preview-data-row .item-preview-tag-list,
@@ -434,6 +486,10 @@ h3 {
     align-items: center;
     gap: 0.6rem;
     width: 100%;
+}
+
+.item-preview-gallery[hidden] {
+    display: none;
 }
 
 .item-preview-image-wrap {
@@ -513,6 +569,31 @@ h3 {
 .item-preview-gallery-dot.is-active {
     background: var(--color-accent);
     border-color: var(--color-accent);
+}
+
+.item-preview-receipts-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.item-preview-receipts-list[hidden] {
+    display: none;
+}
+
+.item-preview-receipt-thumb {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+.item-preview-receipt-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid var(--color-border-50);
+    border-radius: 4px;
 }
 
 .item-preview--single {
@@ -926,7 +1007,6 @@ h3 {
 }
 
 .item-modal-close {
-    margin-left: auto;
     padding: 0;
     min-width: 2rem;
     min-height: 2rem;
@@ -972,6 +1052,9 @@ h3 {
     max-width: 640px;
     width: min(92vw, 640px);
     margin: 8vh auto;
+    max-height: 84vh;
+    max-height: 84dvh;
+    overflow-y: auto;
     background: var(--color-surface);
     color: var(--color-text);
     padding: 0.75rem 0.85rem;
@@ -1005,6 +1088,24 @@ body.item-modal-open {
     font-size: 1.35rem;
     line-height: 1;
     text-transform: uppercase;
+}
+
+.item-modal-title-edit {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.1rem;
+}
+
+.item-modal-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    flex: 0 0 auto;
+}
+
+.item-modal-edit {
+    min-width: 4rem;
 }
 
 .item-modal-content {
@@ -1379,9 +1480,65 @@ input.ui-input[required]:valid,
     gap: 0.5rem 1rem;
 }
 
+.item-form-tags-list[hidden] {
+    display: none;
+}
+
+.item-csv-export {
+    border: 2px solid var(--color-border);
+    border-radius: 6px;
+    padding: 0.85rem;
+    background: var(--color-surface);
+    margin-bottom: 1.5rem;
+}
+
+.item-csv-export-title {
+    cursor: pointer;
+    color: var(--color-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    user-select: none;
+}
+
+.item-csv-export[open] .item-csv-export-title {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--color-border-50);
+}
+
+.item-csv-export-form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.item-csv-export-fields {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+}
+
 .item-image-upload {
     display: grid;
     gap: 0.5rem;
+}
+
+.item-gallery-editor {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.item-gallery-editor[hidden] {
+    display: none;
+}
+
+.item-gallery-editor-existing:empty {
+    display: none;
 }
 
 .item-image-upload-preview {

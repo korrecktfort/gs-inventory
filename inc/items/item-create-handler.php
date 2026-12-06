@@ -44,6 +44,7 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		$acquisition_value_raw  = isset( $_POST['acquisition_value'] ) ? trim( (string) wp_unslash( $_POST['acquisition_value'] ) ) : '';
 		$acquisition_value      = ( $acquisition_value_raw !== '' ) ? (float) $acquisition_value_raw : 0;
 		$acquisition_method_id  = isset( $_POST['acquisition_method'] ) ? (int) $_POST['acquisition_method'] : 0;
+		$notes                  = isset( $_POST['notes'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['notes'] ) ) : '';
 
 		$tag_ids     = array();
 		$raw_tag_ids = filter_input( INPUT_POST, 'tags', FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY );
@@ -110,6 +111,7 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		update_field( 'acquisition_year', $acquisition_year, $item_id );
 		update_field( 'acquisition_value', $acquisition_value, $item_id );
 		update_field( 'acquisition_method', $acquisition_method_id, $item_id );
+		update_field( 'notes', $notes, $item_id );
 
 		gs_upload_item_image_gallery_field( 'images', $item_id );
 		gs_upload_item_image_gallery_field( 'receipts', $item_id );

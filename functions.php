@@ -2,6 +2,7 @@
 require_once get_template_directory() . '/inc/acf-fields.php';
 require_once get_template_directory() . '/inc/export/csv-exporter.php';
 require_once get_template_directory() . '/inc/items/item-csv-export.php';
+require_once get_template_directory() . '/inc/items/item-update-handler.php';
 
 // register custom post type for "item"
 
@@ -115,8 +116,9 @@ function enqueue_style() {
 		'gs-item-modal',
 		'gsItemModalConfig',
 		array(
-			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'nonce'   => wp_create_nonce( 'gs_item_modal_html' ),
+			'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+			'nonce'     => wp_create_nonce( 'gs_item_modal_html' ),
+			'editNonce' => wp_create_nonce( 'gs_update_item_fields' ),
 		)
 	);
 }
@@ -649,13 +651,13 @@ function gs_theme_setup_required_pages(): array {
 			'title'    => 'Create Loan',
 			'template' => 'page-create-loan.php',
 		),
-		'item-overview' => array(
-			'title'    => 'Item Overview',
-			'template' => 'page-item-overview.php',
-		),
 		'create-item' => array(
 			'title'    => 'Create Item',
 			'template' => 'page-create-item.php',
+		),
+		'item-overview' => array(
+			'title'    => 'Item Overview',
+			'template' => 'page-item-overview.php',
 		),
 		'loan-overview' => array(
 			'title'    => 'Loan Overview',

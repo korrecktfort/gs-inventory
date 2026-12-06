@@ -86,7 +86,7 @@ $selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int
         <div class="item-meta">
             <div class="item-meta-field">
                 <label for="acquisition_year" class="ui-label">Acquisition Year</label>
-                <input class="ui-input" type="number" name="acquisition_year" id="acquisition_year" min="1900" step="1">
+                <input class="ui-input" type="number" name="acquisition_year" id="acquisition_year" step="1">
             </div>
 
             <div class="item-meta-field">
@@ -107,19 +107,22 @@ $selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int
             </div>
         </div>
 
-        <?php if ( ! empty( $item_tags ) ) : ?>
-            <div class="item-title-field">
-                <span class="ui-label">Tags</span>
-                <div class="item-form-tags-list">
-                    <?php foreach ( $item_tags as $tag_term ) : ?>
-                        <label class="item-form-tag-option">
-                            <input type="checkbox" name="tags[]" value="<?php echo esc_attr( $tag_term->term_id ); ?>">
-                            <?php echo esc_html( $tag_term->name ); ?>
-                        </label>
-                    <?php endforeach; ?>
-                </div>
+        <div class="item-title-field">
+            <span class="ui-label">Tags</span>
+            <div class="item-form-tags-list">
+                <?php foreach ( $item_tags as $tag_term ) : ?>
+                    <label class="item-form-tag-option">
+                        <input type="checkbox" name="tags[]" value="<?php echo esc_attr( $tag_term->term_id ); ?>">
+                        <?php echo esc_html( $tag_term->name ); ?>
+                    </label>
+                <?php endforeach; ?>
             </div>
-        <?php endif; ?>
+        </div>
+
+        <div class="item-title-field">
+            <label for="notes" class="ui-label">Notes</label>
+            <textarea class="ui-input" name="notes" id="notes" rows="3"></textarea>
+        </div>
 
         <div class="item-title-field">
             <span class="ui-label">Receipts</span>
