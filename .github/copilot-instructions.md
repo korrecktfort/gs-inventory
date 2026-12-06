@@ -40,5 +40,35 @@ WordPress's mod_rewrite block in `.htaccess` can end up with only the `# BEGIN/E
 - Server-side loan logic lives in `inc/loans/` (`loan-create-handler.php`, `loan-return-handler.php`, `loan-queries.php`); template markup lives in `template-parts/`, grouped by domain (`items/`, `loaners/`, `loans/`, `ui/`).
 - Coding style follows WordPress Coding Standards (tabs, Yoda conditions, DocBlocks) in most of `functions.php` and `inc/`; some newer files use PSR-style brace/spacing — match the surrounding file's style rather than reformatting wholesale.
 - New JS lives in `assets/js/` as a standalone vanilla file, enqueued individually by handle/path in `enqueue_style()`'s `$scripts` array in `functions.php` (cache-busted via `gs_asset_version()`). No bundling — one file per concern, loaded directly.
-- **Adding a new `item` data field touches four places — update all of them, not just the ACF definition:** (1) `inc/acf-fields.php` — register the field on the `item` group; (2) `template-parts/items/form-item.php` + `inc/items/item-create-handler.php` — add the form input and save it in `gs_handle_create_item()`; (3) `template-parts/items/item-preview.php` — surface it in the data table so it shows up on the item detail view; (4) `inc/items/item-csv-export.php` — add an entry to `gs_get_items_csv_field_definitions()` so it's exportable (skip this one only for image/gallery-type fields, which can't be represented as CSV values).
-- **If the new field is a taxonomy meant to be filterable/searchable in an item list (item overview, loan item picker), there's a fifth place:** the `taxonomies` arg passed to `template-parts/ui/filter-tags.php` from `template-parts/items/item-list.php` / `template-parts/loans/item-list.php`, plus the matching `data-item-filter-terms` term-building loop in each of those list templates. `filter-tags.php` also special-cases the facet's display label per taxonomy (see `storage_locations`/`item_condition` checks) — add a similar case for a new taxonomy if its raw taxonomy name isn't a good label. This is a judgment call, not mandatory for every field (e.g. `acquisition_method` and `notes` were deliberately left out of these filters).
+
+## Completeness Checks
+
+Multi-file patterns that are easy to half-finish. When a task matches one of these, go through the listed places explicitly before considering the task done — don't stop at the first file that "looks like" the change.
+
+### Adding a new `item` data field
+
+Touches four places — update all of them, not just the ACF definition:
+
+1. `inc/acf-fields.php` — register the field on the `item` group.
+2. `template-parts/items/form-item.php` + `inc/items/item-create-handler.php` — add the form input and save it in `gs_handle_create_item()`.
+3. `template-parts/items/item-preview.php` — surface it in the data table so it shows up on the item detail view.
+4. `inc/items/item-csv-export.php` — add an entry to `gs_get_items_csv_field_definitions()` so it's exportable (skip this one only for image/gallery-type fields, which can't be represented as CSV values).
+
+**Fifth place, taxonomies only:** if the new field is a taxonomy meant to be filterable/searchable in an item list (item overview, loan item picker), also update the `taxonomies` arg passed to `template-parts/ui/filter-tags.php` from `template-parts/items/item-list.php` / `template-parts/loans/item-list.php`, plus the matching `data-item-filter-terms` term-building loop in each of those list templates. `filter-tags.php` also special-cases the facet's display label per taxonomy (see `storage_locations`/`item_condition` checks) — add a similar case for a new taxonomy if its raw taxonomy name isn't a good label. This is a judgment call, not mandatory for every field (e.g. `acquisition_method` and `notes` were deliberately left out of these filters).
+
+### Restructuring an existing `item` field's UI (no new data)
+
+When a change only moves/reskins how an existing field is edited or displayed (e.g. reordering `form-item.php` sections, swapping an input widget), the four-place list above doesn't apply since no new data is introduced — but still verify the field's `name`/meta key was not renamed, so `item-create-handler.php`, `item-update-handler.php`, and `item-csv-export.php` keep reading/writing the same key without changes.
+
+### Auditing that every `item` field is visible/editable where it should be
+
+Periodically (or after touching `form-item.php`, `item-preview.php`, or `item-update-handler.php`), cross-check the actual field list in `inc/acf-fields.php`'s `item` group against these three surfaces, rather than assuming the last field you touched is the only one that matters:
+
+1. **Create Item** (`template-parts/items/form-item.php`) — every field has an input, and `inc/items/item-create-handler.php` saves it.
+2. **Item modal, edit mode** (`template-parts/items/item-preview.php`, `$is_modal` true) — every editable field has both a view-mode element (`data-item-field="X"`) and an edit-mode element (`data-item-edit-field="X"`), and `inc/items/item-update-handler.php` reads/diffs/saves it.
+3. **Single item / item preview, view mode** (same `item-preview.php`, non-modal contexts: single, archive, loan item list) — every field that should be visible to a non-editing viewer is rendered in the data table.
+
+A field intentionally absent from one of these (e.g. `images`/`receipts` aren't in the edit-mode diff, `notes`/`acquisition_method` aren't in the taxonomy filters) is fine — the point is to catch an *accidental* gap, not to force every field into every surface.
+
+### (Add new checklists here as other post types/taxonomies grow similar multi-file patterns — e.g. a future `loaner` or `loan` field that touches its own create-handler, preview template, and export.)
+
