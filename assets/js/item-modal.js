@@ -60,12 +60,6 @@ document.addEventListener('click', async function (event) {
             host.innerHTML = html;
         }
 
-        if (typeof window.gsInitItemImageZoom === 'function') {
-            window.requestAnimationFrame(function () {
-                window.gsInitItemImageZoom();
-            });
-        }
-
         return;
     }
 

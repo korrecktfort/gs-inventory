@@ -70,12 +70,7 @@ $preview_data = array(
 	'tags'              => array(),
 	'storage_locations' => array(),
 	'storage_location'  => '',
-	'image'             => array(
-		'url'    => '',
-		'alt'    => '',
-		'srcset' => '',
-		'sizes'  => '(max-width: 768px) 100vw, 24rem',
-	),
+	'images'            => array(),
 );
 
 if ( $item_id > 0 ) {
@@ -85,19 +80,25 @@ if ( $item_id > 0 ) {
 		$preview_data['stock'] = (string) gs_get_item_availability_pill_text( $item_id );
 	}
 
-	$image_field = (array) get_field( 'image', $item_id );
-	$image_id    = (int) ( $image_field['ID'] ?? $image_field['id'] ?? 0 );
+	$image_ids = array_map( 'intval', (array) get_field( 'images', $item_id ) );
 
-	$preview_data['image']['url'] = (string) ( $image_field['url'] ?? '' );
-	$preview_data['image']['alt'] = trim( (string) ( $image_field['alt'] ?? '' ) );
-
-	if ( $image_id > 0 ) {
-		$preview_data['image']['url'] = (string) ( wp_get_attachment_image_url( $image_id, 'gs-item-detail' ) ?: wp_get_attachment_image_url( $image_id, 'large' ) );
-		$preview_data['image']['srcset'] = (string) wp_get_attachment_image_srcset( $image_id, 'gs-item-detail' );
-
-		if ( '' === $preview_data['image']['alt'] ) {
-			$preview_data['image']['alt'] = trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) );
+	foreach ( $image_ids as $image_id ) {
+		if ( $image_id <= 0 ) {
+			continue;
 		}
+
+		$image_url = (string) ( wp_get_attachment_image_url( $image_id, 'gs-item-detail' ) ?: wp_get_attachment_image_url( $image_id, 'large' ) );
+		if ( '' === $image_url ) {
+			continue;
+		}
+
+		$image_alt = trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) );
+
+		$preview_data['images'][] = array(
+			'url'    => $image_url,
+			'alt'    => ( '' !== $image_alt ) ? $image_alt : $preview_data['name'],
+			'srcset' => (string) wp_get_attachment_image_srcset( $image_id, 'gs-item-detail' ),
+		);
 	}
 
 	$condition_id = (int) get_field( 'condition', $item_id );
@@ -128,10 +129,12 @@ if ( '' === $storage_location ) {
 	$storage_location = implode( ', ', $extract_term_names( $storage_terms ) );
 }
 
-$image_url = (string) ( $preview_data['image']['url'] ?? '' );
-$image_alt = trim( (string) ( $preview_data['image']['alt'] ?? '' ) );
-$image_srcset = (string) ( $preview_data['image']['srcset'] ?? '' );
-$image_sizes = (string) ( $preview_data['image']['sizes'] ?? '(max-width: 768px) 100vw, 24rem' );
+$gallery_images = is_array( $preview_data['images'] ?? null ) ? $preview_data['images'] : array();
+$primary_image = $gallery_images[0] ?? array();
+$image_url = (string) ( $primary_image['url'] ?? '' );
+$image_alt = trim( (string) ( $primary_image['alt'] ?? '' ) );
+$image_srcset = (string) ( $primary_image['srcset'] ?? '' );
+$image_sizes = '(max-width: 768px) 100vw, 24rem';
 
 if ( '' === $image_alt ) {
 	$image_alt = $item_name !== '' ? $item_name : 'Item image';
@@ -247,30 +250,57 @@ $has_image = ( $show_image && '' !== $image_url );
 					<?php echo $is_modal ? 'data-item-field-row="image"' : ''; ?>
 				>
 					<span class="item-preview-data-key">Image:</span>
-					<div
-						class="item-preview-image-wrap"
-						<?php echo $is_modal ? 'id="item-modal-image-wrap" data-item-field="image-wrap"' : ''; ?>
-						<?php echo ( ! $has_image ) ? 'hidden' : ''; ?>
-					>
-						<img
-							class="item-preview-image"
-							<?php echo $is_modal ? 'id="item-modal-image" data-item-field="image"' : ''; ?>
-							src="<?php echo esc_url( $image_url ); ?>"
-							alt="<?php echo esc_attr( $image_alt ); ?>"
-							<?php echo ( '' !== $image_srcset ) ? 'srcset="' . esc_attr( $image_srcset ) . '"' : ''; ?>
-							sizes="<?php echo esc_attr( $image_sizes ); ?>"
-							loading="lazy"
-							decoding="async"
+					<div class="item-preview-gallery">
+						<div
+							class="item-preview-image-wrap"
+							<?php echo $is_modal ? 'id="item-modal-image-wrap" data-item-field="image-wrap"' : ''; ?>
 							<?php echo ( ! $has_image ) ? 'hidden' : ''; ?>
 						>
+							<img
+								class="item-preview-image"
+								<?php echo $is_modal ? 'id="item-modal-image" data-item-field="image"' : ''; ?>
+								src="<?php echo esc_url( $image_url ); ?>"
+								alt="<?php echo esc_attr( $image_alt ); ?>"
+								<?php echo ( '' !== $image_srcset ) ? 'srcset="' . esc_attr( $image_srcset ) . '"' : ''; ?>
+								sizes="<?php echo esc_attr( $image_sizes ); ?>"
+								loading="lazy"
+								decoding="async"
+								<?php echo ( ! $has_image ) ? 'hidden' : ''; ?>
+							>
+
+							<?php if ( count( $gallery_images ) > 1 ) : ?>
+								<button type="button" class="item-preview-gallery-arrow item-preview-gallery-arrow--prev" aria-label="Previous image">&#8249;</button>
+								<button type="button" class="item-preview-gallery-arrow item-preview-gallery-arrow--next" aria-label="Next image">&#8250;</button>
+							<?php endif; ?>
+						</div>
+						<span
+							class="item-preview-image-empty"
+							<?php echo $is_modal ? 'id="item-modal-image-empty" data-item-field="image-empty"' : ''; ?>
+							<?php echo $has_image ? 'hidden' : ''; ?>
+						>
+							No image
+						</span>
+
+						<?php if ( count( $gallery_images ) > 1 ) : ?>
+							<ul
+								class="item-preview-gallery-dots"
+								<?php echo $is_modal ? 'id="item-modal-gallery-dots" data-item-field="gallery-dots"' : ''; ?>
+							>
+								<?php foreach ( $gallery_images as $gallery_index => $gallery_image ) : ?>
+									<li>
+										<button
+											type="button"
+											class="item-preview-gallery-dot<?php echo ( 0 === $gallery_index ) ? ' is-active' : ''; ?>"
+											data-full-src="<?php echo esc_url( (string) ( $gallery_image['url'] ?? '' ) ); ?>"
+											data-full-srcset="<?php echo esc_attr( (string) ( $gallery_image['srcset'] ?? '' ) ); ?>"
+											data-full-alt="<?php echo esc_attr( (string) ( $gallery_image['alt'] ?? '' ) ); ?>"
+											aria-label="<?php echo esc_attr( sprintf( 'View image %d', $gallery_index + 1 ) ); ?>"
+										></button>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
 					</div>
-					<span
-						class="item-preview-image-empty"
-						<?php echo $is_modal ? 'id="item-modal-image-empty" data-item-field="image-empty"' : ''; ?>
-						<?php echo $has_image ? 'hidden' : ''; ?>
-					>
-						No image
-					</span>
 				</div>
 			<?php endif; ?>
 

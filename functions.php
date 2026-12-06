@@ -90,22 +90,13 @@ function enqueue_style() {
 		$style_version
 	);
 
-	$zoom_script_version = gs_asset_version( 'assets/js/item-image-zoom.js' );
-
-	wp_enqueue_script(
-		'gs-item-image-zoom',
-		get_template_directory_uri() . '/assets/js/item-image-zoom.js',
-		array(),
-		$zoom_script_version,
-		true
-	);
-
 	$scripts = array(
 		'gs-nav'              => 'assets/js/nav.js',
 		'gs-filter-input'     => 'assets/js/filter-input.js',
 		'gs-filter-tags'      => 'assets/js/filter-tags.js',
 		'gs-item-modal'       => 'assets/js/item-modal.js',
 		'gs-item-list'        => 'assets/js/item-list.js',
+		'gs-item-gallery'     => 'assets/js/item-gallery.js',
 		'gs-loan-item-list'   => 'assets/js/loan-item-list.js',
 		'gs-loaner-picker'    => 'assets/js/loaner-picker.js',
 		'gs-loan-form'        => 'assets/js/loan-form.js',
@@ -629,6 +620,10 @@ function gs_theme_setup_required_pages(): array {
 			'title'    => 'Item Overview',
 			'template' => 'page-item-overview.php',
 		),
+		'create-item' => array(
+			'title'    => 'Create Item',
+			'template' => 'page-create-item.php',
+		),
 		'loan-overview' => array(
 			'title'    => 'Loan Overview',
 			'template' => 'page-loan-overview.php',
@@ -805,6 +800,43 @@ function gs_theme_setup_apply_site_settings( int $front_page_id, array &$report 
 	$report[] = 'Rewrite rules flushed.';
 }
 
+function gs_migrate_item_images_run(): array {
+	$report = array();
+
+	$item_ids = get_posts(
+		array(
+			'post_type'      => 'item',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+		)
+	);
+
+	foreach ( $item_ids as $item_id ) {
+		$existing_images = get_post_meta( $item_id, 'images', true );
+		if ( ! empty( $existing_images ) ) {
+			continue;
+		}
+
+		$legacy_image_id = (int) get_post_meta( $item_id, 'image', true );
+		if ( $legacy_image_id <= 0 || ! wp_attachment_is_image( $legacy_image_id ) ) {
+			continue;
+		}
+
+		update_field( 'images', array( $legacy_image_id ), $item_id );
+		delete_post_meta( $item_id, 'image' );
+		delete_post_meta( $item_id, '_image' );
+
+		$report[] = sprintf( 'Item %d: migrated image %d into images gallery.', $item_id, $legacy_image_id );
+	}
+
+	if ( empty( $report ) ) {
+		$report[] = 'No items needed image migration.';
+	}
+
+	return $report;
+}
+
 function gs_run_theme_initializer(): array {
 	$report         = array();
 	$page_configs   = gs_theme_setup_required_pages();
@@ -896,6 +928,12 @@ function gs_render_theme_setup_admin_page(): void {
 			<input type="hidden" name="action" value="gs_run_theme_setup">
 			<?php wp_nonce_field( 'gs_run_theme_setup', 'gs_theme_setup_nonce' ); ?>
 			<?php submit_button( 'Run Theme Initialization', 'primary', 'submit', false ); ?>
+		</form>
+
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:10px;">
+			<input type="hidden" name="action" value="gs_migrate_item_images">
+			<?php wp_nonce_field( 'gs_migrate_item_images_action', 'gs_migrate_item_images_nonce' ); ?>
+			<?php submit_button( 'Fix Item Images (migrate legacy single image to gallery)', 'secondary', 'submit', false ); ?>
 		</form>
 
 		<?php $plugin_shortcuts = gs_theme_setup_plugin_shortcuts(); ?>
@@ -992,3 +1030,32 @@ function gs_handle_theme_setup_post_action(): void {
 	exit;
 }
 add_action( 'admin_post_gs_run_theme_setup', 'gs_handle_theme_setup_post_action' );
+
+function gs_handle_item_images_migration_post_action(): void {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		wp_die( 'You are not allowed to run this migration.' );
+	}
+
+	$nonce = isset( $_POST['gs_migrate_item_images_nonce'] )
+		? sanitize_text_field( wp_unslash( (string) $_POST['gs_migrate_item_images_nonce'] ) )
+		: '';
+
+	if ( ! wp_verify_nonce( $nonce, 'gs_migrate_item_images_action' ) ) {
+		wp_die( 'Invalid request.' );
+	}
+
+	$report = gs_migrate_item_images_run();
+	set_transient( gs_get_theme_setup_report_transient_key( get_current_user_id() ), $report, MINUTE_IN_SECONDS * 30 );
+
+	wp_safe_redirect(
+		add_query_arg(
+			array(
+				'page'          => gs_theme_setup_page_slug(),
+				'gs_setup_done' => '1',
+			),
+			admin_url( 'themes.php' )
+		)
+	);
+	exit;
+}
+add_action( 'admin_post_gs_migrate_item_images', 'gs_handle_item_images_migration_post_action' );

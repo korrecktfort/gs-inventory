@@ -5,6 +5,8 @@
  * import/export via wp-admin needed on a fresh install.
  */
 
+require_once get_template_directory() . '/inc/acf-fields/field-image-gallery.php';
+
 add_action( 'acf/init', 'gs_register_acf_field_groups' );
 
 function gs_register_acf_field_groups() {
@@ -44,13 +46,13 @@ function gs_register_acf_field_groups() {
 					'append'           => '',
 				),
 				array(
-					'key'              => 'field_69da7244a5291',
-					'label'            => 'image',
-					'name'             => 'image',
+					'key'              => 'field_69e9a2b1c9001',
+					'label'            => 'images',
+					'name'             => 'images',
 					'aria-label'       => '',
-					'type'             => 'image',
+					'type'             => 'gs_image_gallery',
 					'menu_order'       => 1,
-					'instructions'     => '',
+					'instructions'     => 'First image is used as the cover/primary image.',
 					'required'         => 0,
 					'id'               => '',
 					'class'            => '',
@@ -60,17 +62,6 @@ function gs_register_acf_field_groups() {
 						'class' => '',
 						'id'    => '',
 					),
-					'return_format'    => 'array',
-					'library'          => 'all',
-					'min_width'        => '',
-					'min_height'       => '',
-					'min_size'         => '',
-					'max_width'        => '',
-					'max_height'       => '',
-					'max_size'         => '',
-					'mime_types'       => '',
-					'allow_in_bindings' => 0,
-					'preview_size'     => 'medium',
 				),
 				array(
 					'key'              => 'field_69da7203a528f',

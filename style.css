@@ -428,7 +428,16 @@ h3 {
     align-items: start;
 }
 
+.item-preview-gallery {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+}
+
 .item-preview-image-wrap {
+    position: relative;
     width: min(100%, 24rem);
     aspect-ratio: 4 / 3;
     border: 1px solid var(--color-border-50);
@@ -443,26 +452,67 @@ h3 {
     height: 100%;
     object-fit: contain;
     background: var(--color-surface);
-    transform-origin: var(--item-image-origin-x, 50%) var(--item-image-origin-y, 50%);
 }
 
-.item-preview-image-wrap.is-zoomable {
-    cursor: zoom-in;
+.item-preview-gallery-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
 }
 
-.item-preview-image-wrap.is-zoom-active {
-    cursor: move;
+.item-preview-gallery-arrow:hover {
+    background: rgba(0, 0, 0, 0.65);
 }
 
-.item-preview-image-wrap.is-zoom-active .item-preview-image {
-    transition: transform 0.12s ease-out;
-    transform: scale(var(--item-image-zoom-scale, 1));
+.item-preview-gallery-arrow--prev {
+    left: 0.5rem;
+}
+
+.item-preview-gallery-arrow--next {
+    right: 0.5rem;
 }
 
 .item-preview-image-empty {
     color: var(--color-muted);
     font-size: 0.9rem;
     line-height: 1.2;
+}
+
+.item-preview-gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: min(100%, 24rem);
+}
+
+.item-preview-gallery-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    padding: 0;
+    border: 1px solid var(--color-border-50);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-surface) 80%, #fff 20%);
+    cursor: pointer;
+}
+
+.item-preview-gallery-dot.is-active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
 }
 
 .item-preview--single {
@@ -743,6 +793,21 @@ h3 {
 
     .item-preview-image-wrap {
         width: 100%;
+    }
+
+    .item-preview-gallery-dots {
+        gap: 0.85rem;
+    }
+
+    .item-preview-gallery-dot {
+        width: 0.75rem;
+        height: 0.75rem;
+    }
+
+    .item-preview-gallery-arrow {
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 1.4rem;
     }
 
     /* Item modal */
@@ -1105,13 +1170,15 @@ input.ui-input[required]:valid,
     text-align: center;
 }
 
-.loan-form {
+.loan-form,
+.item-form {
     display: grid;
     gap: 1rem;
     max-width: 680px;
 }
 
-.loan-form .ui-label {
+.loan-form .ui-label,
+.item-form .ui-label {
     margin-bottom: 0.2rem;
     color: var(--color-muted);
     font-size: 0.82rem;
@@ -1122,7 +1189,9 @@ input.ui-input[required]:valid,
 
 .loan-title-field,
 .loan-meta,
-.loaner-picker {
+.loaner-picker,
+.item-title-field,
+.item-meta {
     max-width: 420px;
 }
 
@@ -1132,7 +1201,9 @@ input.ui-input[required]:valid,
 
 .loan-title-field,
 .loaner-main,
-.loan-meta {
+.loan-meta,
+.item-title-field,
+.item-meta {
     display: grid;
     gap: 0.35rem;
 }
@@ -1146,16 +1217,20 @@ input.ui-input[required]:valid,
 .loaner-info,
 .loaner-info-actions,
 .loaner-info-editor,
-.loaner-create-editor {
+.loaner-create-editor,
+.item-title-field,
+.item-meta-field {
     margin-top: 0.5rem;
 }
 
-.loan-meta {
+.loan-meta,
+.item-meta {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
 }
 
-.loan-meta-field {
+.loan-meta-field,
+.item-meta-field {
     margin-top: 0;
     min-width: 0;
 }
@@ -1280,19 +1355,35 @@ input.ui-input[required]:valid,
 
 .loan-form .loaner-info-actions .ui-button,
 .loan-form .loaner-info-editor-actions .ui-button,
-.loan-form .btn-submit {
+.loan-form .btn-submit,
+.item-form .btn-submit {
     font-size: 0.95rem;
 }
 
-.loan-form .btn-submit {
+.loan-form .btn-submit,
+.item-form .btn-submit {
     justify-self: start;
     width: auto;
 }
 
-.loan-form-submit {
+.loan-form-submit,
+.item-form-submit {
     display: grid;
     gap: 0.45rem;
     justify-items: start;
+}
+
+.item-form-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+}
+
+.item-form-tag-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.9rem;
 }
 
 .loan-form-requirements {
