@@ -55,6 +55,8 @@ if ( ! function_exists( 'gs_handle_return_loan' ) ) {
 
 		update_field( 'status', 'returned', $loan_id );
 
+		gs_log_activity( 'loan_returned', 'loan', $loan_id, sprintf( 'Returned loan "%s".', get_the_title( $loan_id ) ) );
+
 		return array(
 			'success' => true,
 			'loan_id' => $loan_id,

@@ -202,6 +202,14 @@ if ( ! function_exists( 'gs_handle_create_loan' ) ) {
 			update_field( 'quantity', $quantity, $loan_item_id );
 		}
 
+		gs_log_activity(
+			'loan_created',
+			'loan',
+			$loan_id,
+			sprintf( 'Created loan "%s" for "%s" with %d item(s).', $loan_title, get_the_title( $loaner_id ), count( $validated_items ) ),
+			array( 'loaner_id' => $loaner_id, 'items' => $validated_items )
+		);
+
 		return array(
 			'success' => true,
 			'loan_id' => $loan_id,

@@ -67,6 +67,18 @@ if ( ! function_exists( 'gs_ajax_update_item_fields' ) ) {
 			);
 		}
 
+		$old_title  = $item->post_title;
+		$old_values = array(
+			'stock_total'        => (int) get_field( 'stock_total', $item_id ),
+			'tags'               => array_map( 'intval', (array) get_field( 'tags', $item_id ) ),
+			'storage_location'   => (int) get_field( 'storage_location', $item_id ),
+			'condition'          => (int) get_field( 'condition', $item_id ),
+			'acquisition_year'   => (int) get_field( 'acquisition_year', $item_id ),
+			'acquisition_value'  => (float) get_field( 'acquisition_value', $item_id ),
+			'acquisition_method' => (int) get_field( 'acquisition_method', $item_id ),
+			'notes'              => (string) get_field( 'notes', $item_id ),
+		);
+
 		if ( $item_title !== '' ) {
 			wp_update_post(
 				array(
@@ -87,6 +99,49 @@ if ( ! function_exists( 'gs_ajax_update_item_fields' ) ) {
 
 		gs_sync_item_image_gallery_field( 'images', $item_id );
 		gs_sync_item_image_gallery_field( 'receipts', $item_id );
+
+		$new_values = array(
+			'stock_total'        => $stock_total,
+			'tags'               => $tag_ids,
+			'storage_location'   => $storage_location_id,
+			'condition'          => $condition_id,
+			'acquisition_year'   => $acquisition_year,
+			'acquisition_value'  => $acquisition_value,
+			'acquisition_method' => $acquisition_method_id,
+			'notes'              => $notes,
+		);
+
+		$changes = array();
+
+		if ( $item_title !== '' && $item_title !== $old_title ) {
+			$changes['title'] = array(
+				'from' => $old_title,
+				'to'   => $item_title,
+			);
+		}
+
+		foreach ( $new_values as $field => $new_value ) {
+			$old_value = $old_values[ $field ];
+
+			if ( is_array( $old_value ) ) {
+				sort( $old_value );
+			}
+
+			if ( is_array( $new_value ) ) {
+				sort( $new_value );
+			}
+
+			if ( $old_value !== $new_value ) {
+				$changes[ $field ] = array(
+					'from' => $old_value,
+					'to'   => $new_value,
+				);
+			}
+		}
+
+		if ( ! empty( $changes ) ) {
+			gs_log_activity( 'item_updated', 'item', $item_id, sprintf( 'Updated item "%s".', get_the_title( $item_id ) ), $changes );
+		}
 
 		wp_send_json_success(
 			array(

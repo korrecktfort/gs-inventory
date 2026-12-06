@@ -116,6 +116,8 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		gs_upload_item_image_gallery_field( 'images', $item_id );
 		gs_upload_item_image_gallery_field( 'receipts', $item_id );
 
+		gs_log_activity( 'item_created', 'item', $item_id, sprintf( 'Created item "%s".', get_the_title( $item_id ) ) );
+
 		return array(
 			'success' => true,
 			'item_id' => $item_id,

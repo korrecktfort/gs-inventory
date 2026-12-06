@@ -1,5 +1,6 @@
 <?php
 require_once get_template_directory() . '/inc/acf-fields.php';
+require_once get_template_directory() . '/inc/activity-log.php';
 require_once get_template_directory() . '/inc/export/csv-exporter.php';
 require_once get_template_directory() . '/inc/items/item-csv-export.php';
 require_once get_template_directory() . '/inc/items/item-update-handler.php';
@@ -521,10 +522,22 @@ function gs_update_loaner_info_ajax() {
 		);
 	}
 
+	$old_info = function_exists( 'get_field' ) ? (string) get_field( 'info', $loaner_id ) : (string) get_post_meta( $loaner_id, 'info', true );
+
 	if ( function_exists( 'update_field' ) ) {
 		update_field( 'info', $info, $loaner_id );
 	} else {
 		update_post_meta( $loaner_id, 'info', $info );
+	}
+
+	if ( $old_info !== $info ) {
+		gs_log_activity(
+			'loaner_updated',
+			'loaner',
+			$loaner_id,
+			sprintf( 'Updated info for loaner "%s".', get_the_title( $loaner_id ) ),
+			array( 'info' => array( 'from' => $old_info, 'to' => $info ) )
+		);
 	}
 
 	wp_send_json_success(
@@ -582,6 +595,8 @@ function gs_create_loaner_ajax() {
 	} else {
 		update_post_meta( $loaner_id, 'info', $info );
 	}
+
+	gs_log_activity( 'loaner_created', 'loaner', $loaner_id, sprintf( 'Created loaner "%s".', $name ) );
 
 	wp_send_json_success(
 		array(
