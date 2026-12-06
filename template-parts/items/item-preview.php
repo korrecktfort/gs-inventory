@@ -392,13 +392,28 @@ $has_image = ( $show_image && '' !== $image_url );
 							<?php endforeach; ?>
 						</div>
 						<?php if ( $is_modal ) : ?>
-							<div class="item-form-tags-list item-preview-edit-field" data-item-edit-field="tags" hidden>
-								<?php foreach ( $edit_tags as $tag_term ) : ?>
-									<label class="item-form-tag-option">
+							<div class="filter-tags-control item-preview-edit-field" data-item-edit-field="tags" data-item-tag-picker hidden>
+								<div class="filter-tags-selected" data-item-tag-picker-pills></div>
+								<input
+									type="text"
+									class="filter-tags-search ui-input"
+									placeholder="Add tags..."
+									autocomplete="off"
+									role="combobox"
+									aria-autocomplete="list"
+									aria-expanded="false"
+									data-item-tag-picker-search
+								>
+								<div class="filter-tags-list" data-item-tag-picker-list hidden>
+									<?php foreach ( $edit_tags as $tag_term ) : ?>
+										<button type="button" class="filter-tags-option filter-tags-option--item-tag" data-term-id="<?php echo esc_attr( $tag_term->term_id ); ?>"><?php echo esc_html( $tag_term->name ); ?></button>
+									<?php endforeach; ?>
+								</div>
+								<div class="item-tag-picker-checkboxes" hidden>
+									<?php foreach ( $edit_tags as $tag_term ) : ?>
 										<input type="checkbox" value="<?php echo esc_attr( $tag_term->term_id ); ?>" <?php checked( in_array( (int) $tag_term->term_id, $selected_tag_ids, true ) ); ?>>
-										<?php echo esc_html( $tag_term->name ); ?>
-									</label>
-								<?php endforeach; ?>
+									<?php endforeach; ?>
+								</div>
 							</div>
 						<?php endif; ?>
 					</div>

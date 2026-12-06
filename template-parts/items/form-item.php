@@ -18,7 +18,6 @@ $selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int
     <?php wp_nonce_field( 'create_item_action', 'create_item_nonce' ); ?>
 
     <div class="item-form-section">
-        <p class="item-form-section-title">At least one required</p>
 
         <div class="item-title-field">
             <label for="item_title" class="ui-label">Item Name</label>
@@ -45,6 +44,38 @@ $selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int
                     type="file"
                     name="images[]"
                     id="images"
+                    accept="image/*"
+                    multiple
+                    hidden
+                    data-item-image-master
+                >
+            </div>
+        </div>
+    </div>
+
+    <div class="item-form-section">
+        <p class="item-form-section-title">Acquisition</p>
+
+        <div class="item-title-field">
+            <label for="acquisition_value" class="ui-label">Acquisition Value (EUR)</label>
+            <input class="ui-input" type="number" name="acquisition_value" id="acquisition_value" min="0" step="0.01">
+        </div>
+
+        <div class="item-title-field">
+            <span class="ui-label">Receipts</span>
+            <div class="item-image-upload" data-item-image-upload>
+                <ul class="item-image-upload-preview" data-item-image-preview></ul>
+
+                <div class="item-image-upload-actions">
+                    <button type="button" class="ui-button" data-item-image-trigger="upload">Upload Images</button>
+                    <button type="button" class="ui-button" data-item-image-trigger="camera">Take Photo</button>
+                </div>
+
+                <input
+                    class="item-image-upload-master"
+                    type="file"
+                    name="receipts[]"
+                    id="receipts"
                     accept="image/*"
                     multiple
                     hidden
@@ -90,11 +121,6 @@ $selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int
             </div>
 
             <div class="item-meta-field">
-                <label for="acquisition_value" class="ui-label">Acquisition Value (EUR)</label>
-                <input class="ui-input" type="number" name="acquisition_value" id="acquisition_value" min="0" step="0.01">
-            </div>
-
-            <div class="item-meta-field">
                 <label for="acquisition_method" class="ui-label">Acquisition Method</label>
                 <select class="ui-input" name="acquisition_method" id="acquisition_method">
                     <option value="">-</option>
@@ -109,42 +135,34 @@ $selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int
 
         <div class="item-title-field">
             <span class="ui-label">Tags</span>
-            <div class="item-form-tags-list">
-                <?php foreach ( $item_tags as $tag_term ) : ?>
-                    <label class="item-form-tag-option">
+            <div class="filter-tags-control" data-item-tag-picker>
+                <div class="filter-tags-selected" data-item-tag-picker-pills></div>
+                <input
+                    type="text"
+                    class="filter-tags-search ui-input"
+                    placeholder="Add tags..."
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    data-item-tag-picker-search
+                >
+                <div class="filter-tags-list" data-item-tag-picker-list hidden>
+                    <?php foreach ( $item_tags as $tag_term ) : ?>
+                        <button type="button" class="filter-tags-option filter-tags-option--item-tag" data-term-id="<?php echo esc_attr( $tag_term->term_id ); ?>"><?php echo esc_html( $tag_term->name ); ?></button>
+                    <?php endforeach; ?>
+                </div>
+                <div class="item-tag-picker-checkboxes" hidden>
+                    <?php foreach ( $item_tags as $tag_term ) : ?>
                         <input type="checkbox" name="tags[]" value="<?php echo esc_attr( $tag_term->term_id ); ?>">
-                        <?php echo esc_html( $tag_term->name ); ?>
-                    </label>
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </div>
 
         <div class="item-title-field">
             <label for="notes" class="ui-label">Notes</label>
             <textarea class="ui-input" name="notes" id="notes" rows="3"></textarea>
-        </div>
-
-        <div class="item-title-field">
-            <span class="ui-label">Receipts</span>
-            <div class="item-image-upload" data-item-image-upload>
-                <ul class="item-image-upload-preview" data-item-image-preview></ul>
-
-                <div class="item-image-upload-actions">
-                    <button type="button" class="ui-button" data-item-image-trigger="upload">Upload Images</button>
-                    <button type="button" class="ui-button" data-item-image-trigger="camera">Take Photo</button>
-                </div>
-
-                <input
-                    class="item-image-upload-master"
-                    type="file"
-                    name="receipts[]"
-                    id="receipts"
-                    accept="image/*"
-                    multiple
-                    hidden
-                    data-item-image-master
-                >
-            </div>
         </div>
     </div>
 

@@ -2301,6 +2301,10 @@ input.ui-input[required]:valid,
     position: relative;
 }
 
+.filter-tags-control .filter-tags-selected:not(:empty) {
+    margin-bottom: 0.4rem;
+}
+
 .filter-tags-search {
     width: 100%;
     padding-right: 2.2rem;

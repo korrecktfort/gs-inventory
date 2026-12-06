@@ -63,6 +63,76 @@ function gsUpdateStockWarning(dialog) {
     return isBelowMin;
 }
 
+function gsGetItemTagPickerRoot(target) {
+    return target.closest('[data-item-tag-picker]');
+}
+
+function gsRenderItemTagPickerPills(root) {
+    const pillsContainer = root.querySelector('[data-item-tag-picker-pills]');
+    const checkboxes = root.querySelectorAll('.item-tag-picker-checkboxes input[type="checkbox"]');
+
+    if (!pillsContainer) {
+        return;
+    }
+
+    pillsContainer.innerHTML = '';
+
+    checkboxes.forEach(function (checkbox) {
+        if (!checkbox.checked) {
+            return;
+        }
+
+        const option = root.querySelector('.filter-tags-option[data-term-id="' + checkbox.value + '"]');
+        const name = option ? option.textContent.trim() : checkbox.value;
+
+        const pill = document.createElement('span');
+        pill.className = 'filter-tags-pill filter-tags-pill--item-tag';
+        pill.dataset.termId = checkbox.value;
+        pill.setAttribute('role', 'button');
+        pill.setAttribute('tabindex', '0');
+        pill.setAttribute('aria-label', 'Remove ' + name);
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'filter-tags-pill-name';
+        nameEl.textContent = name;
+        pill.appendChild(nameEl);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'filter-tags-pill-remove ui-button';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.setAttribute('aria-label', 'Remove ' + name);
+        pill.appendChild(removeBtn);
+
+        pillsContainer.appendChild(pill);
+    });
+}
+
+function gsFilterItemTagPickerOptions(root) {
+    const searchInput = root.querySelector('[data-item-tag-picker-search]');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    root.querySelectorAll('.filter-tags-option').forEach(function (option) {
+        const text = option.textContent.trim().toLowerCase();
+        const matches = query.length === 0 || text.includes(query);
+        const checkbox = root.querySelector('.item-tag-picker-checkboxes input[value="' + option.dataset.termId + '"]');
+        const selected = !!checkbox && checkbox.checked;
+        option.hidden = !matches || selected;
+    });
+}
+
+// Pills are client-rendered from checkbox state, so they need a pass whenever dialog HTML is (re)inserted.
+function gsInitItemTagPickers(dialog) {
+    if (!dialog) {
+        return;
+    }
+
+    dialog.querySelectorAll('[data-item-tag-picker]').forEach(function (root) {
+        gsRenderItemTagPickerPills(root);
+        gsFilterItemTagPickerOptions(root);
+    });
+}
+
 function gsInitModalGalleryEditors(dialog) {
     if (!dialog || typeof window.gsInitImageUploadWidget !== 'function') {
         return;
@@ -184,6 +254,48 @@ async function gsFetchModalHtml(itemId) {
 }
 
 document.addEventListener('click', async function (event) {
+    document.querySelectorAll('[data-item-tag-picker-list]').forEach(function (list) {
+        const root = gsGetItemTagPickerRoot(list);
+        if (root && !root.contains(event.target)) {
+            list.hidden = true;
+        }
+    });
+
+    const tagPickerOption = event.target.closest('.filter-tags-option');
+    const tagPickerPill = event.target.closest('.filter-tags-pill');
+
+    if (tagPickerOption) {
+        const root = gsGetItemTagPickerRoot(tagPickerOption);
+        const checkbox = root ? root.querySelector('.item-tag-picker-checkboxes input[value="' + tagPickerOption.dataset.termId + '"]') : null;
+
+        if (checkbox) {
+            checkbox.checked = true;
+            gsRenderItemTagPickerPills(root);
+            gsFilterItemTagPickerOptions(root);
+
+            const searchInput = root.querySelector('[data-item-tag-picker-search]');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+        }
+
+        return;
+    }
+
+    if (tagPickerPill) {
+        const root = gsGetItemTagPickerRoot(tagPickerPill);
+        const checkbox = root ? root.querySelector('.item-tag-picker-checkboxes input[value="' + tagPickerPill.dataset.termId + '"]') : null;
+
+        if (checkbox) {
+            checkbox.checked = false;
+            gsRenderItemTagPickerPills(root);
+            gsFilterItemTagPickerOptions(root);
+        }
+
+        return;
+    }
+
     const openButton = event.target.closest('.open-item-modal');
     const closeButton = event.target.closest('.item-modal-close');
     const backdrop = event.target.closest('.item-modal-backdrop');
@@ -200,6 +312,7 @@ document.addEventListener('click', async function (event) {
         if (host) {
             host.innerHTML = html;
             gsInitModalGalleryEditors(gsGetModalDialog());
+            gsInitItemTagPickers(gsGetModalDialog());
         }
 
         return;
@@ -246,6 +359,7 @@ document.addEventListener('click', async function (event) {
                 if (host) {
                     host.innerHTML = payload.data.html;
                     gsInitModalGalleryEditors(gsGetModalDialog());
+                    gsInitItemTagPickers(gsGetModalDialog());
                 }
             } else {
                 window.alert((payload && payload.data && payload.data.message) || 'Item could not be saved.');
@@ -270,6 +384,7 @@ document.addEventListener('click', async function (event) {
             if (host && cachedHtml) {
                 host.innerHTML = cachedHtml;
                 gsInitModalGalleryEditors(gsGetModalDialog());
+                gsInitItemTagPickers(gsGetModalDialog());
             }
 
             return;
@@ -280,6 +395,15 @@ document.addEventListener('click', async function (event) {
 });
 
 document.addEventListener('input', function (event) {
+    const tagPickerSearch = event.target.closest('[data-item-tag-picker-search]');
+    if (tagPickerSearch) {
+        const root = gsGetItemTagPickerRoot(tagPickerSearch);
+        if (root) {
+            gsFilterItemTagPickerOptions(root);
+        }
+        return;
+    }
+
     const stockField = event.target.closest('[data-item-edit-field="stock"]');
     if (!stockField) {
         return;
@@ -288,6 +412,22 @@ document.addEventListener('input', function (event) {
     const dialog = stockField.closest('.item-modal-dialog');
     if (dialog) {
         gsUpdateStockWarning(dialog);
+    }
+});
+
+document.addEventListener('focusin', function (event) {
+    const searchInput = event.target.closest('[data-item-tag-picker-search]');
+    if (!searchInput) {
+        return;
+    }
+
+    const root = gsGetItemTagPickerRoot(searchInput);
+    const list = root ? root.querySelector('[data-item-tag-picker-list]') : null;
+
+    if (root && list) {
+        list.hidden = false;
+        searchInput.setAttribute('aria-expanded', 'true');
+        gsFilterItemTagPickerOptions(root);
     }
 });
 
