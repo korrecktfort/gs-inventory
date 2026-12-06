@@ -18,8 +18,10 @@ if ( ! empty( $result['success'] ) && ! empty( $result['item_id'] ) ) {
     wp_safe_redirect(
         add_query_arg(
             array(
-                'item_created'    => 1,
-                'item_created_id' => (int) $result['item_id'],
+                'item_created'           => 1,
+                'item_created_id'        => (int) $result['item_id'],
+                'item_condition'         => isset( $_POST['condition'] ) ? (int) $_POST['condition'] : 0,
+                'item_storage_location'  => isset( $_POST['storage_location'] ) ? (int) $_POST['storage_location'] : 0,
             ),
             get_permalink()
         )
@@ -37,12 +39,16 @@ if ( ! empty( $result['message'] ) ) : ?>
     <p><?php echo esc_html( $result['message'] ); ?></p>
 <?php endif; ?>
 
+<?php
+$sticky_condition_id        = isset( $_GET['item_condition'] ) ? (int) $_GET['item_condition'] : 0;
+$sticky_storage_location_id = isset( $_GET['item_storage_location'] ) ? (int) $_GET['item_storage_location'] : 0;
+?>
+
 <?php if ( isset( $_GET['item_created'] ) ) :
     $created_item_id   = isset( $_GET['item_created_id'] ) ? (int) $_GET['item_created_id'] : 0;
     $created_item_name = $created_item_id ? get_the_title( $created_item_id ) : '';
-    $clean_url         = remove_query_arg( array( 'item_created', 'item_created_id' ) );
 ?>
-    <div class="item-form-success" data-item-created-countdown data-redirect-url="<?php echo esc_url( $clean_url ); ?>">
+    <div class="item-form-success">
         <p class="item-form-success-message">
             <?php if ( $created_item_name ) : ?>
                 &#8220;<?php echo esc_html( $created_item_name ); ?>&#8221; was created successfully.
@@ -50,11 +56,19 @@ if ( ! empty( $result['message'] ) ) : ?>
                 Item created successfully.
             <?php endif; ?>
         </p>
-        <p class="item-form-success-countdown">Ready to add another in <span data-countdown-value>2</span>&hellip;</p>
     </div>
 <?php endif; ?>
 
-<?php get_template_part('template-parts/items/form-item'); ?>
+<?php
+get_template_part(
+    'template-parts/items/form-item',
+    null,
+    array(
+        'condition_id'         => $sticky_condition_id,
+        'storage_location_id'  => $sticky_storage_location_id,
+    )
+);
+?>
 
 <?php
 get_footer();

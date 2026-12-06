@@ -99,7 +99,6 @@ function enqueue_style() {
 		'gs-item-gallery'       => 'assets/js/item-gallery.js',
 		'gs-item-image-upload'  => 'assets/js/item-image-upload.js',
 		'gs-item-form'          => 'assets/js/item-form.js',
-		'gs-item-created'       => 'assets/js/item-created-countdown.js',
 		'gs-loan-item-list'     => 'assets/js/loan-item-list.js',
 		'gs-loaner-picker'      => 'assets/js/loaner-picker.js',
 		'gs-loan-form'          => 'assets/js/loan-form.js',

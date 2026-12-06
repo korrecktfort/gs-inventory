@@ -6,6 +6,9 @@ $storage_locations = get_terms( array( 'taxonomy' => 'storage_locations', 'hide_
 $item_tags         = is_wp_error( $item_tags ) ? array() : $item_tags;
 $item_conditions   = is_wp_error( $item_conditions ) ? array() : $item_conditions;
 $storage_locations = is_wp_error( $storage_locations ) ? array() : $storage_locations;
+
+$selected_condition_id        = isset( $args['condition_id'] ) ? (int) $args['condition_id'] : 0;
+$selected_storage_location_id = isset( $args['storage_location_id'] ) ? (int) $args['storage_location_id'] : 0;
 ?>
 
 <form method="post" class="item-form" enctype="multipart/form-data">
@@ -57,7 +60,7 @@ $storage_locations = is_wp_error( $storage_locations ) ? array() : $storage_loca
                 <select class="ui-input" name="condition" id="condition">
                     <option value="">-</option>
                     <?php foreach ( $item_conditions as $condition_term ) : ?>
-                        <option value="<?php echo esc_attr( $condition_term->term_id ); ?>">
+                        <option value="<?php echo esc_attr( $condition_term->term_id ); ?>" <?php selected( $selected_condition_id, $condition_term->term_id ); ?>>
                             <?php echo esc_html( $condition_term->name ); ?>
                         </option>
                     <?php endforeach; ?>
@@ -69,7 +72,7 @@ $storage_locations = is_wp_error( $storage_locations ) ? array() : $storage_loca
                 <select class="ui-input" name="storage_location" id="storage_location">
                     <option value="">-</option>
                     <?php foreach ( $storage_locations as $storage_term ) : ?>
-                        <option value="<?php echo esc_attr( $storage_term->term_id ); ?>">
+                        <option value="<?php echo esc_attr( $storage_term->term_id ); ?>" <?php selected( $selected_storage_location_id, $storage_term->term_id ); ?>>
                             <?php echo esc_html( $storage_term->name ); ?>
                         </option>
                     <?php endforeach; ?>

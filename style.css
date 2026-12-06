@@ -1470,12 +1470,6 @@ input.ui-input[required]:valid,
     font-weight: 600;
 }
 
-.item-form-success-countdown {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: 0.9rem;
-}
-
 .item-form-tag-option {
     display: inline-flex;
     align-items: center;
