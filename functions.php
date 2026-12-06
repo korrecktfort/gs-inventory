@@ -1,4 +1,6 @@
 <?php
+require_once get_template_directory() . '/inc/acf-fields.php';
+
 // register custom post type for "item"
 
 function gs_asset_version( string $relative_path ): ?string {

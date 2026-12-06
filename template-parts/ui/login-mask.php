@@ -1,15 +1,14 @@
 <?php
-$title = trim((string) ($args['title'] ?? '')); 
-$request_uri = wp_unslash($_SERVER['REQUEST_URI'] ?? '/');
-$request_path = wp_parse_url($request_uri, PHP_URL_PATH);
-$request_query = wp_parse_url($request_uri, PHP_URL_QUERY);
+$title = trim((string) ($args['title'] ?? ''));
 
-if (!is_string($request_path) || $request_path === '') {
-    $request_path = '/';
-}
+// Build the redirect from scheme+host+REQUEST_URI directly (not home_url() + path),
+// since REQUEST_URI already includes any subdirectory/proxy path prefix and
+// concatenating it onto home_url() would duplicate that prefix and 404.
+$scheme = is_ssl() ? 'https://' : 'http://';
+$host = isset($_SERVER['HTTP_HOST']) ? wp_unslash($_SERVER['HTTP_HOST']) : wp_parse_url(home_url(), PHP_URL_HOST);
+$request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '/';
 
-$redirect_target = home_url($request_path . (is_string($request_query) && $request_query !== '' ? ('?' . $request_query) : ''));
-$redirect_target = wp_validate_redirect($redirect_target, home_url('/'));
+$redirect_target = wp_validate_redirect($scheme . $host . $request_uri, home_url('/'));
 ?>
 
 <main class="gs-login-mask-page">
