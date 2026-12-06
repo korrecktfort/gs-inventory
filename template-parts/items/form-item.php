@@ -1,14 +1,17 @@
 <?php
-$item_tags        = get_terms( array( 'taxonomy' => 'item_tag', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
-$item_conditions  = get_terms( array( 'taxonomy' => 'item_condition', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
-$storage_locations = get_terms( array( 'taxonomy' => 'storage_locations', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
+$item_tags           = get_terms( array( 'taxonomy' => 'item_tag', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
+$item_conditions     = get_terms( array( 'taxonomy' => 'item_condition', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
+$storage_locations   = get_terms( array( 'taxonomy' => 'storage_locations', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
+$acquisition_methods = get_terms( array( 'taxonomy' => 'acquisition_method', 'hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC' ) );
 
-$item_tags         = is_wp_error( $item_tags ) ? array() : $item_tags;
-$item_conditions   = is_wp_error( $item_conditions ) ? array() : $item_conditions;
-$storage_locations = is_wp_error( $storage_locations ) ? array() : $storage_locations;
+$item_tags           = is_wp_error( $item_tags ) ? array() : $item_tags;
+$item_conditions     = is_wp_error( $item_conditions ) ? array() : $item_conditions;
+$storage_locations   = is_wp_error( $storage_locations ) ? array() : $storage_locations;
+$acquisition_methods = is_wp_error( $acquisition_methods ) ? array() : $acquisition_methods;
 
-$selected_condition_id        = isset( $args['condition_id'] ) ? (int) $args['condition_id'] : 0;
-$selected_storage_location_id = isset( $args['storage_location_id'] ) ? (int) $args['storage_location_id'] : 0;
+$selected_condition_id          = isset( $args['condition_id'] ) ? (int) $args['condition_id'] : 0;
+$selected_storage_location_id   = isset( $args['storage_location_id'] ) ? (int) $args['storage_location_id'] : 0;
+$selected_acquisition_method_id = isset( $args['acquisition_method_id'] ) ? (int) $args['acquisition_method_id'] : 0;
 ?>
 
 <form method="post" class="item-form" enctype="multipart/form-data">
@@ -74,6 +77,30 @@ $selected_storage_location_id = isset( $args['storage_location_id'] ) ? (int) $a
                     <?php foreach ( $storage_locations as $storage_term ) : ?>
                         <option value="<?php echo esc_attr( $storage_term->term_id ); ?>" <?php selected( $selected_storage_location_id, $storage_term->term_id ); ?>>
                             <?php echo esc_html( $storage_term->name ); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+
+        <div class="item-meta">
+            <div class="item-meta-field">
+                <label for="acquisition_year" class="ui-label">Acquisition Year</label>
+                <input class="ui-input" type="number" name="acquisition_year" id="acquisition_year" min="1900" step="1">
+            </div>
+
+            <div class="item-meta-field">
+                <label for="acquisition_value" class="ui-label">Acquisition Value (EUR)</label>
+                <input class="ui-input" type="number" name="acquisition_value" id="acquisition_value" min="0" step="0.01">
+            </div>
+
+            <div class="item-meta-field">
+                <label for="acquisition_method" class="ui-label">Acquisition Method</label>
+                <select class="ui-input" name="acquisition_method" id="acquisition_method">
+                    <option value="">-</option>
+                    <?php foreach ( $acquisition_methods as $acquisition_method_term ) : ?>
+                        <option value="<?php echo esc_attr( $acquisition_method_term->term_id ); ?>" <?php selected( $selected_acquisition_method_id, $acquisition_method_term->term_id ); ?>>
+                            <?php echo esc_html( $acquisition_method_term->name ); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>

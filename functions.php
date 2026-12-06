@@ -1,5 +1,7 @@
 <?php
 require_once get_template_directory() . '/inc/acf-fields.php';
+require_once get_template_directory() . '/inc/export/csv-exporter.php';
+require_once get_template_directory() . '/inc/items/item-csv-export.php';
 
 // register custom post type for "item"
 
@@ -237,7 +239,7 @@ function register_item_post_type() {
 		'supports'        => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields' ),
 		'show_in_rest'    => true,
 		'capability_type' => 'post', // Use 'post' capabilities
-		'taxonomies'      => array( 'item_tag', 'item_condition', 'storage_locations' ),
+		'taxonomies'      => array( 'item_tag', 'item_condition', 'storage_locations', 'acquisition_method' ),
 	);
 
 	register_post_type( 'item', $args );
@@ -333,6 +335,35 @@ function register_storage_locations_taxonomy() {
 	register_taxonomy( 'storage_locations', array( 'item' ), $args );
 }
 add_action( 'init', 'register_storage_locations_taxonomy' );
+
+function register_acquisition_method_taxonomy() {
+	$labels = array(
+		'name'              => 'Acquisition Methods',
+		'singular_name'     => 'Acquisition Method',
+		'search_items'      => 'Search Acquisition Methods',
+		'all_items'         => 'All Acquisition Methods',
+		'parent_item'       => 'Parent Acquisition Method',
+		'parent_item_colon' => 'Parent Acquisition Method:',
+		'edit_item'         => 'Edit Acquisition Method',
+		'update_item'       => 'Update Acquisition Method',
+		'add_new_item'      => 'Add New Acquisition Method',
+		'new_item_name'     => 'New Acquisition Method Name',
+		'menu_name'         => 'Acquisition Methods',
+	);
+
+	$args = array(
+		'hierarchical'      => true,
+		'labels'            => $labels,
+		'show_ui'           => true,
+		'show_admin_column' => true,
+		'query_var'         => true,
+		'rewrite'           => array( 'slug' => 'acquisition-method' ),
+		'show_in_rest'      => true,
+	);
+
+	register_taxonomy( 'acquisition_method', array( 'item' ), $args );
+}
+add_action( 'init', 'register_acquisition_method_taxonomy' );
 
 // Register custom post type for "loaner"
 function register_loaner_post_type() {
@@ -786,6 +817,37 @@ function gs_theme_setup_ensure_item_conditions( array &$report ): void {
 	}
 }
 
+function gs_theme_setup_ensure_acquisition_methods( array &$report ): void {
+	$terms = array(
+		'donation' => 'Donation',
+		'purchase' => 'Purchase',
+		'other'    => 'Other',
+	);
+
+	foreach ( $terms as $slug => $name ) {
+		$existing = term_exists( $slug, 'acquisition_method' );
+		if ( $existing ) {
+			$report[] = sprintf( 'Term found: %s', $name );
+			continue;
+		}
+
+		$result = wp_insert_term(
+			$name,
+			'acquisition_method',
+			array(
+				'slug' => $slug,
+			)
+		);
+
+		if ( is_wp_error( $result ) ) {
+			$report[] = sprintf( 'Term create failed: %s', $name );
+			continue;
+		}
+
+		$report[] = sprintf( 'Term created: %s', $name );
+	}
+}
+
 function gs_theme_setup_apply_site_settings( int $front_page_id, array &$report ): void {
 	update_option( 'permalink_structure', '/%postname%/' );
 	$report[] = 'Permalink structure set: /%postname%/';
@@ -853,6 +915,8 @@ function gs_run_theme_initializer(): array {
 
 	gs_theme_setup_ensure_main_menu( array_values( $ordered_page_ids ), $report );
 	gs_theme_setup_ensure_item_conditions( $report );
+	gs_theme_setup_ensure_acquisition_methods( $report );
+	gs_theme_setup_ensure_acquisition_methods( $report );
 
 	$front_page_id = (int) ( $ordered_page_ids['create-loan'] ?? 0 );
 	gs_theme_setup_apply_site_settings( $front_page_id, $report );

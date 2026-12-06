@@ -22,6 +22,7 @@ if ( ! empty( $result['success'] ) && ! empty( $result['item_id'] ) ) {
                 'item_created_id'        => (int) $result['item_id'],
                 'item_condition'         => isset( $_POST['condition'] ) ? (int) $_POST['condition'] : 0,
                 'item_storage_location'  => isset( $_POST['storage_location'] ) ? (int) $_POST['storage_location'] : 0,
+                'item_acquisition_method' => isset( $_POST['acquisition_method'] ) ? (int) $_POST['acquisition_method'] : 0,
             ),
             get_permalink()
         )
@@ -40,8 +41,9 @@ if ( ! empty( $result['message'] ) ) : ?>
 <?php endif; ?>
 
 <?php
-$sticky_condition_id        = isset( $_GET['item_condition'] ) ? (int) $_GET['item_condition'] : 0;
-$sticky_storage_location_id = isset( $_GET['item_storage_location'] ) ? (int) $_GET['item_storage_location'] : 0;
+$sticky_condition_id         = isset( $_GET['item_condition'] ) ? (int) $_GET['item_condition'] : 0;
+$sticky_storage_location_id  = isset( $_GET['item_storage_location'] ) ? (int) $_GET['item_storage_location'] : 0;
+$sticky_acquisition_method_id = isset( $_GET['item_acquisition_method'] ) ? (int) $_GET['item_acquisition_method'] : 0;
 ?>
 
 <?php if ( isset( $_GET['item_created'] ) ) :
@@ -64,8 +66,9 @@ get_template_part(
     'template-parts/items/form-item',
     null,
     array(
-        'condition_id'         => $sticky_condition_id,
-        'storage_location_id'  => $sticky_storage_location_id,
+        'condition_id'           => $sticky_condition_id,
+        'storage_location_id'    => $sticky_storage_location_id,
+        'acquisition_method_id'  => $sticky_acquisition_method_id,
     )
 );
 ?>

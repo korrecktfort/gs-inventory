@@ -39,6 +39,12 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		$condition_id        = isset( $_POST['condition'] ) ? (int) $_POST['condition'] : 0;
 		$storage_location_id = isset( $_POST['storage_location'] ) ? (int) $_POST['storage_location'] : 0;
 
+		$acquisition_year_raw   = isset( $_POST['acquisition_year'] ) ? trim( (string) wp_unslash( $_POST['acquisition_year'] ) ) : '';
+		$acquisition_year       = ( $acquisition_year_raw !== '' ) ? (int) $acquisition_year_raw : 0;
+		$acquisition_value_raw  = isset( $_POST['acquisition_value'] ) ? trim( (string) wp_unslash( $_POST['acquisition_value'] ) ) : '';
+		$acquisition_value      = ( $acquisition_value_raw !== '' ) ? (float) $acquisition_value_raw : 0;
+		$acquisition_method_id  = isset( $_POST['acquisition_method'] ) ? (int) $_POST['acquisition_method'] : 0;
+
 		$tag_ids     = array();
 		$raw_tag_ids = filter_input( INPUT_POST, 'tags', FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY );
 		if ( is_array( $raw_tag_ids ) ) {
@@ -77,6 +83,10 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 			$storage_location_id = 0;
 		}
 
+		if ( $acquisition_method_id > 0 && ! get_term( $acquisition_method_id, 'acquisition_method' ) ) {
+			$acquisition_method_id = 0;
+		}
+
 		$item_id = wp_insert_post(
 			array(
 				'post_type'   => 'item',
@@ -97,6 +107,9 @@ if ( ! function_exists( 'gs_handle_create_item' ) ) {
 		update_field( 'tags', $tag_ids, $item_id );
 		update_field( 'storage_location', $storage_location_id, $item_id );
 		update_field( 'condition', $condition_id, $item_id );
+		update_field( 'acquisition_year', $acquisition_year, $item_id );
+		update_field( 'acquisition_value', $acquisition_value, $item_id );
+		update_field( 'acquisition_method', $acquisition_method_id, $item_id );
 
 		gs_upload_item_image_gallery_field( 'images', $item_id );
 		gs_upload_item_image_gallery_field( 'receipts', $item_id );
