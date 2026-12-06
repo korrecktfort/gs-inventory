@@ -62,11 +62,14 @@ When a change only moves/reskins how an existing field is edited or displayed (e
 
 ### Auditing that every `item` field is visible/editable where it should be
 
-Periodically (or after touching `form-item.php`, `item-preview.php`, or `item-update-handler.php`), cross-check the actual field list in `inc/acf-fields.php`'s `item` group against these three surfaces, rather than assuming the last field you touched is the only one that matters:
+Periodically (or after touching `form-item.php`, `item-preview.php`, or `item-update-handler.php`), cross-check the actual field list in `inc/acf-fields.php`'s `item` group against these four surfaces, rather than assuming the last field you touched is the only one that matters:
 
-1. **Create Item** (`template-parts/items/form-item.php`) — every field has an input, and `inc/items/item-create-handler.php` saves it.
+1. **Create Item** (`template-parts/items/form-item.php`) — every field has an input, and `inc/items/item-create-handler.php` saves it. This file's field order is the canonical sequence — see below.
 2. **Item modal, edit mode** (`template-parts/items/item-preview.php`, `$is_modal` true) — every editable field has both a view-mode element (`data-item-field="X"`) and an edit-mode element (`data-item-edit-field="X"`), and `inc/items/item-update-handler.php` reads/diffs/saves it.
 3. **Single item / item preview, view mode** (same `item-preview.php`, non-modal contexts: single, archive, loan item list) — every field that should be visible to a non-editing viewer is rendered in the data table.
+4. **CSV export** (`inc/items/item-csv-export.php`) — the field appears in `gs_get_items_csv_field_definitions()` (skip only image/gallery fields, which aren't representable as CSV values).
+
+**Field order consistency:** `form-item.php`'s section/row order is the canonical field sequence. When fields get reordered/regrouped there, mirror the same relative order in `item-preview.php`'s data rows and in `gs_get_items_csv_field_definitions()`'s array order (which also drives the default CSV column order and the export checkbox list on `page-item-overview.php`, since both iterate that array directly) — don't leave the other surfaces in their old order.
 
 A field intentionally absent from one of these (e.g. `images`/`receipts` aren't in the edit-mode diff, `notes`/`acquisition_method` aren't in the taxonomy filters) is fine — the point is to catch an *accidental* gap, not to force every field into every surface.
 

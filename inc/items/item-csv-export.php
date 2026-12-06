@@ -29,6 +29,12 @@ if ( ! function_exists( 'gs_get_items_csv_field_definitions' ) ) {
 					return (int) get_field( 'stock_total', $item_id );
 				},
 			),
+			'acquisition_value'  => array(
+				'label' => 'Acquisition Value (EUR)',
+				'value' => static function ( int $item_id ) {
+					return get_field( 'acquisition_value', $item_id );
+				},
+			),
 			'condition'   => array(
 				'label' => 'Condition',
 				'value' => static function ( int $item_id ) {
@@ -45,6 +51,20 @@ if ( ! function_exists( 'gs_get_items_csv_field_definitions' ) ) {
 					return ( $term && ! is_wp_error( $term ) ) ? $term->name : '';
 				},
 			),
+			'acquisition_year'   => array(
+				'label' => 'Acquisition Year',
+				'value' => static function ( int $item_id ) {
+					return get_field( 'acquisition_year', $item_id );
+				},
+			),
+			'acquisition_method' => array(
+				'label' => 'Acquisition Method',
+				'value' => static function ( int $item_id ) {
+					$term_id = (int) get_field( 'acquisition_method', $item_id );
+					$term    = $term_id ? get_term( $term_id, 'acquisition_method' ) : null;
+					return ( $term && ! is_wp_error( $term ) ) ? $term->name : '';
+				},
+			),
 			'tags'        => array(
 				'label' => 'Tags',
 				'value' => static function ( int $item_id ) {
@@ -56,26 +76,6 @@ if ( ! function_exists( 'gs_get_items_csv_field_definitions' ) ) {
 						}
 					}
 					return implode( ', ', $names );
-				},
-			),
-			'acquisition_year'   => array(
-				'label' => 'Acquisition Year',
-				'value' => static function ( int $item_id ) {
-					return get_field( 'acquisition_year', $item_id );
-				},
-			),
-			'acquisition_value'  => array(
-				'label' => 'Acquisition Value (EUR)',
-				'value' => static function ( int $item_id ) {
-					return get_field( 'acquisition_value', $item_id );
-				},
-			),
-			'acquisition_method' => array(
-				'label' => 'Acquisition Method',
-				'value' => static function ( int $item_id ) {
-					$term_id = (int) get_field( 'acquisition_method', $item_id );
-					$term    = $term_id ? get_term( $term_id, 'acquisition_method' ) : null;
-					return ( $term && ! is_wp_error( $term ) ) ? $term->name : '';
 				},
 			),
 			'notes'       => array(

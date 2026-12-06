@@ -325,186 +325,6 @@ $has_image = ( $show_image && '' !== $image_url );
 				</div>
 			<?php endif; ?>
 
-			<?php if ( $show_taxonomies && ( '' !== $condition_name || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="condition"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Condition:</span>
-					<div class="item-preview-value-wrap">
-						<span
-							class="item-preview-tag item-preview-condition-pill"
-							<?php echo $is_modal ? 'id="item-modal-condition" data-item-field="condition"' : ''; ?>
-						>
-							<?php echo esc_html( $condition_display ); ?>
-						</span>
-						<?php if ( $is_modal ) : ?>
-							<select class="ui-input item-preview-edit-field" data-item-edit-field="condition" hidden>
-								<option value="">-</option>
-								<?php foreach ( $edit_conditions as $condition_term ) : ?>
-									<option value="<?php echo esc_attr( $condition_term->term_id ); ?>" <?php selected( $condition_id, $condition_term->term_id ); ?>><?php echo esc_html( $condition_term->name ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $show_taxonomies && ( '' !== $storage_location || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="storage_location"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Storage location:</span>
-					<div class="item-preview-value-wrap">
-						<span
-							class="item-preview-tag item-preview-storage-pill"
-							<?php echo $is_modal ? 'id="item-modal-storage-location" data-item-field="storage_location"' : ''; ?>
-						>
-							<?php echo esc_html( $storage_display ); ?>
-						</span>
-						<?php if ( $is_modal ) : ?>
-							<select class="ui-input item-preview-edit-field" data-item-edit-field="storage_location" hidden>
-								<option value="">-</option>
-								<?php foreach ( $edit_storage_locations as $storage_term ) : ?>
-									<option value="<?php echo esc_attr( $storage_term->term_id ); ?>" <?php selected( $storage_location_id, $storage_term->term_id ); ?>><?php echo esc_html( $storage_term->name ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $show_taxonomies && ( ! empty( $tag_names ) || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="tags"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Tags:</span>
-					<div class="item-preview-value-wrap">
-						<div
-							class="item-preview-tag-list"
-							aria-label="Item tags"
-							<?php echo $is_modal ? 'id="item-modal-tags" data-item-field="tags"' : ''; ?>
-						>
-							<?php foreach ( $tag_display_names as $tag_name ) : ?>
-								<span class="item-preview-tag"><?php echo esc_html( $tag_name ); ?></span>
-							<?php endforeach; ?>
-						</div>
-						<?php if ( $is_modal ) : ?>
-							<div class="filter-tags-control item-preview-edit-field" data-item-edit-field="tags" data-item-tag-picker hidden>
-								<div class="filter-tags-selected" data-item-tag-picker-pills></div>
-								<input
-									type="text"
-									class="filter-tags-search ui-input"
-									placeholder="Add tags..."
-									autocomplete="off"
-									role="combobox"
-									aria-autocomplete="list"
-									aria-expanded="false"
-									data-item-tag-picker-search
-								>
-								<div class="filter-tags-list" data-item-tag-picker-list hidden>
-									<?php foreach ( $edit_tags as $tag_term ) : ?>
-										<button type="button" class="filter-tags-option filter-tags-option--item-tag" data-term-id="<?php echo esc_attr( $tag_term->term_id ); ?>"><?php echo esc_html( $tag_term->name ); ?></button>
-									<?php endforeach; ?>
-								</div>
-								<div class="item-tag-picker-checkboxes" hidden>
-									<?php foreach ( $edit_tags as $tag_term ) : ?>
-										<input type="checkbox" value="<?php echo esc_attr( $tag_term->term_id ); ?>" <?php checked( in_array( (int) $tag_term->term_id, $selected_tag_ids, true ) ); ?>>
-									<?php endforeach; ?>
-								</div>
-							</div>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $show_data_table && ( '' !== $acquisition_year || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="acquisition_year"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Acquisition Year:</span>
-					<div class="item-preview-value-wrap">
-						<span
-							class="item-preview-data-value"
-							<?php echo $is_modal ? 'id="item-modal-acquisition-year" data-item-field="acquisition_year"' : ''; ?>
-						>
-							<?php echo esc_html( ( '' !== $acquisition_year ) ? $acquisition_year : ( $is_modal ? '-' : '' ) ); ?>
-						</span>
-						<?php if ( $is_modal ) : ?>
-							<input type="number" class="ui-input item-preview-edit-field" data-item-edit-field="acquisition_year" step="1" value="<?php echo esc_attr( $acquisition_year ); ?>" hidden>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $show_data_table && ( '' !== $acquisition_value || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="acquisition_value"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Acquisition Value:</span>
-					<div class="item-preview-value-wrap">
-						<span
-							class="item-preview-data-value"
-							<?php echo $is_modal ? 'id="item-modal-acquisition-value" data-item-field="acquisition_value"' : ''; ?>
-						>
-							<?php echo ( '' !== $acquisition_value ) ? esc_html( $acquisition_value ) . ' EUR' : ( $is_modal ? '-' : '' ); ?>
-						</span>
-						<?php if ( $is_modal ) : ?>
-							<input type="number" class="ui-input item-preview-edit-field" data-item-edit-field="acquisition_value" min="0" step="0.01" value="<?php echo esc_attr( $acquisition_value ); ?>" hidden>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $show_data_table && ( '' !== $acquisition_method_name || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="acquisition_method"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Acquisition Method:</span>
-					<div class="item-preview-value-wrap">
-						<span
-							class="item-preview-data-value"
-							<?php echo $is_modal ? 'id="item-modal-acquisition-method" data-item-field="acquisition_method"' : ''; ?>
-						>
-							<?php echo esc_html( ( '' !== $acquisition_method_name ) ? $acquisition_method_name : ( $is_modal ? '-' : '' ) ); ?>
-						</span>
-						<?php if ( $is_modal ) : ?>
-							<select class="ui-input item-preview-edit-field" data-item-edit-field="acquisition_method" hidden>
-								<option value="">-</option>
-								<?php foreach ( $edit_acquisition_methods as $acquisition_method_term ) : ?>
-									<option value="<?php echo esc_attr( $acquisition_method_term->term_id ); ?>" <?php selected( $acquisition_method_id, $acquisition_method_term->term_id ); ?>><?php echo esc_html( $acquisition_method_term->name ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
-			<?php if ( $show_data_table && ( '' !== $notes || $is_modal ) ) : ?>
-				<div
-					class="item-preview-data-row"
-					<?php echo $is_modal ? 'data-item-field-row="notes"' : ''; ?>
-				>
-					<span class="item-preview-data-key">Notes:</span>
-					<div class="item-preview-value-wrap">
-						<span
-							class="item-preview-data-value"
-							<?php echo $is_modal ? 'id="item-modal-notes" data-item-field="notes"' : ''; ?>
-						>
-							<?php echo esc_html( ( '' !== $notes ) ? $notes : ( $is_modal ? '-' : '' ) ); ?>
-						</span>
-						<?php if ( $is_modal ) : ?>
-							<textarea class="ui-input item-preview-edit-field" data-item-edit-field="notes" rows="3" hidden><?php echo esc_textarea( $notes ); ?></textarea>
-						<?php endif; ?>
-					</div>
-				</div>
-			<?php endif; ?>
-
 			<?php if ( $show_image && ( $show_data_table || $has_image || $is_modal ) ) : ?>
 				<div
 					class="item-preview-data-row item-preview-data-row--image"
@@ -571,6 +391,26 @@ $has_image = ( $show_image && '' !== $image_url );
 				</div>
 			<?php endif; ?>
 
+			<?php if ( $show_data_table && ( '' !== $acquisition_value || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="acquisition_value"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Acquisition Value:</span>
+					<div class="item-preview-value-wrap">
+						<span
+							class="item-preview-data-value"
+							<?php echo $is_modal ? 'id="item-modal-acquisition-value" data-item-field="acquisition_value"' : ''; ?>
+						>
+							<?php echo ( '' !== $acquisition_value ) ? esc_html( $acquisition_value ) . ' EUR' : ( $is_modal ? '-' : '' ); ?>
+						</span>
+						<?php if ( $is_modal ) : ?>
+							<input type="number" class="ui-input item-preview-edit-field" data-item-edit-field="acquisition_value" min="0" step="0.01" value="<?php echo esc_attr( $acquisition_value ); ?>" hidden>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
 			<?php if ( $show_data_table && ( ! empty( $receipt_images ) || $is_modal ) ) : ?>
 				<div
 					class="item-preview-data-row"
@@ -591,6 +431,166 @@ $has_image = ( $show_image && '' !== $image_url );
 						</div>
 						<?php if ( $is_modal ) : ?>
 							<?php $render_gallery_editor( 'receipts', $receipt_images ); ?>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $show_taxonomies && ( '' !== $condition_name || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="condition"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Condition:</span>
+					<div class="item-preview-value-wrap">
+						<span
+							class="item-preview-tag item-preview-condition-pill"
+							<?php echo $is_modal ? 'id="item-modal-condition" data-item-field="condition"' : ''; ?>
+						>
+							<?php echo esc_html( $condition_display ); ?>
+						</span>
+						<?php if ( $is_modal ) : ?>
+							<select class="ui-input item-preview-edit-field" data-item-edit-field="condition" hidden>
+								<option value="">-</option>
+								<?php foreach ( $edit_conditions as $condition_term ) : ?>
+									<option value="<?php echo esc_attr( $condition_term->term_id ); ?>" <?php selected( $condition_id, $condition_term->term_id ); ?>><?php echo esc_html( $condition_term->name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $show_taxonomies && ( '' !== $storage_location || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="storage_location"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Storage location:</span>
+					<div class="item-preview-value-wrap">
+						<span
+							class="item-preview-tag item-preview-storage-pill"
+							<?php echo $is_modal ? 'id="item-modal-storage-location" data-item-field="storage_location"' : ''; ?>
+						>
+							<?php echo esc_html( $storage_display ); ?>
+						</span>
+						<?php if ( $is_modal ) : ?>
+							<select class="ui-input item-preview-edit-field" data-item-edit-field="storage_location" hidden>
+								<option value="">-</option>
+								<?php foreach ( $edit_storage_locations as $storage_term ) : ?>
+									<option value="<?php echo esc_attr( $storage_term->term_id ); ?>" <?php selected( $storage_location_id, $storage_term->term_id ); ?>><?php echo esc_html( $storage_term->name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $show_data_table && ( '' !== $acquisition_year || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="acquisition_year"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Acquisition Year:</span>
+					<div class="item-preview-value-wrap">
+						<span
+							class="item-preview-data-value"
+							<?php echo $is_modal ? 'id="item-modal-acquisition-year" data-item-field="acquisition_year"' : ''; ?>
+						>
+							<?php echo esc_html( ( '' !== $acquisition_year ) ? $acquisition_year : ( $is_modal ? '-' : '' ) ); ?>
+						</span>
+						<?php if ( $is_modal ) : ?>
+							<input type="number" class="ui-input item-preview-edit-field" data-item-edit-field="acquisition_year" step="1" value="<?php echo esc_attr( $acquisition_year ); ?>" hidden>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $show_data_table && ( '' !== $acquisition_method_name || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="acquisition_method"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Acquisition Method:</span>
+					<div class="item-preview-value-wrap">
+						<span
+							class="item-preview-data-value"
+							<?php echo $is_modal ? 'id="item-modal-acquisition-method" data-item-field="acquisition_method"' : ''; ?>
+						>
+							<?php echo esc_html( ( '' !== $acquisition_method_name ) ? $acquisition_method_name : ( $is_modal ? '-' : '' ) ); ?>
+						</span>
+						<?php if ( $is_modal ) : ?>
+							<select class="ui-input item-preview-edit-field" data-item-edit-field="acquisition_method" hidden>
+								<option value="">-</option>
+								<?php foreach ( $edit_acquisition_methods as $acquisition_method_term ) : ?>
+									<option value="<?php echo esc_attr( $acquisition_method_term->term_id ); ?>" <?php selected( $acquisition_method_id, $acquisition_method_term->term_id ); ?>><?php echo esc_html( $acquisition_method_term->name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $show_taxonomies && ( ! empty( $tag_names ) || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="tags"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Tags:</span>
+					<div class="item-preview-value-wrap">
+						<div
+							class="item-preview-tag-list"
+							aria-label="Item tags"
+							<?php echo $is_modal ? 'id="item-modal-tags" data-item-field="tags"' : ''; ?>
+						>
+							<?php foreach ( $tag_display_names as $tag_name ) : ?>
+								<span class="item-preview-tag"><?php echo esc_html( $tag_name ); ?></span>
+							<?php endforeach; ?>
+						</div>
+						<?php if ( $is_modal ) : ?>
+							<div class="filter-tags-control item-preview-edit-field" data-item-edit-field="tags" data-item-tag-picker hidden>
+								<div class="filter-tags-selected" data-item-tag-picker-pills></div>
+								<input
+									type="text"
+									class="filter-tags-search ui-input"
+									placeholder="Add tags..."
+									autocomplete="off"
+									role="combobox"
+									aria-autocomplete="list"
+									aria-expanded="false"
+									data-item-tag-picker-search
+								>
+								<div class="filter-tags-list" data-item-tag-picker-list hidden>
+									<?php foreach ( $edit_tags as $tag_term ) : ?>
+										<button type="button" class="filter-tags-option filter-tags-option--item-tag" data-term-id="<?php echo esc_attr( $tag_term->term_id ); ?>"><?php echo esc_html( $tag_term->name ); ?></button>
+									<?php endforeach; ?>
+								</div>
+								<div class="item-tag-picker-checkboxes" hidden>
+									<?php foreach ( $edit_tags as $tag_term ) : ?>
+										<input type="checkbox" value="<?php echo esc_attr( $tag_term->term_id ); ?>" <?php checked( in_array( (int) $tag_term->term_id, $selected_tag_ids, true ) ); ?>>
+									<?php endforeach; ?>
+								</div>
+							</div>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $show_data_table && ( '' !== $notes || $is_modal ) ) : ?>
+				<div
+					class="item-preview-data-row"
+					<?php echo $is_modal ? 'data-item-field-row="notes"' : ''; ?>
+				>
+					<span class="item-preview-data-key">Notes:</span>
+					<div class="item-preview-value-wrap">
+						<span
+							class="item-preview-data-value"
+							<?php echo $is_modal ? 'id="item-modal-notes" data-item-field="notes"' : ''; ?>
+						>
+							<?php echo esc_html( ( '' !== $notes ) ? $notes : ( $is_modal ? '-' : '' ) ); ?>
+						</span>
+						<?php if ( $is_modal ) : ?>
+							<textarea class="ui-input item-preview-edit-field" data-item-edit-field="notes" rows="3" hidden><?php echo esc_textarea( $notes ); ?></textarea>
 						<?php endif; ?>
 					</div>
 				</div>
